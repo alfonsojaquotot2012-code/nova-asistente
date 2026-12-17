@@ -1,0 +1,13 @@
+
+{
+  "name": "NOVA - Asistente personal",
+  "short_name": "NOVA",
+  "description": "Tu asistente personal inteligente",
+  "lang": "es-ES",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d18",
+  "theme_color": "#090d18"
+}
