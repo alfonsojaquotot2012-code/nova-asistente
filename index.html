@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d18">
+  <title>NOVA - Tu asistente</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #090d18;
+      color: white;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #252d40;
+    }
+
+    .logo {
+      font-size: 27px;
+      font-weight: bold;
+      letter-spacing: 5px;
+      color: #85baff;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      color: white;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: #24334e;
+      font-size: 15px;
+    }
+
+    main {
+      max-width: 700px;
+      margin: auto;
+      padding: 25px 16px;
+    }
+
+    .welcome {
+      text-align: center;
+      margin: 35px 0;
+    }
+
+    .welcome h1 {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .welcome p { color: #aab8cf; }
+
+    .orb {
+      width: 105px;
+      height: 105px;
+      margin: 25px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, #9bd5ff, #3975dc 55%, #17264f);
+      box-shadow: 0 0 45px #3975dc88;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+    }
+
+    #messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 15px;
+    }
+
+    .message {
+      padding: 13px 16px;
+      border-radius: 16px;
+      max-width: 85%;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .bot {
+      background: #19243a;
+      align-self: flex-start;
+    }
+
+    .user {
+      background: #2857a1;
+      align-self: flex-end;
+    }
+
+    .message img {
+      display: block;
+      max-width: 100%;
+      max-height: 220px;
+      margin-top: 8px;
+      border-radius: 10px;
+    }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+      position: sticky;
+      bottom: 0;
+      padding: 12px 0;
+      background: #090d18;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #34425e;
+      background: #141d2e;
+      color: white;
+      font-size: 16px;
+    }
+
+    .primary { background: #387de0; }
+
+    .shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin: 20px 0;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 12px;
+      color: #9cabc4;
+      margin: 10px;
+    }
+
+    .panel {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: #000c;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .panel-content {
+      background: #172238;
+      width: 100%;
+      max-width: 420px;
+      padding: 23px;
+      border-radius: 18px;
+    }
+
+    .panel-content label {
+      display: block;
+      margin: 17px 0 7px;
+    }
+
+    select, .panel-content input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 9px;
+      background: #0c1527;
+      color: white;
+      border: 1px solid #43516c;
+    }
+
+    .panel-content button {
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo" id="logo">NOVA</div>
+  <button onclick="openSettings()">⚙ Ajustes</button>
+</header>
+
+<main>
+  <section class="welcome">
+    <h1 id="greeting">Hola, soy NOVA</h1>
+    <p>Tu asistente personal inteligente</p>
+    <div class="orb">✦</div>
+    <p>¿En qué puedo ayudarte?</p>
+  </section>
+
+  <div id="messages">
+    <div class="message bot">
+      ¡Hola! Soy NOVA. Puedes escribirme, probar el micrófono
+      o enviarme una fotografía.
+    </div>
+  </div>
+
+  <div class="shortcuts">
+    <button onclick="quickMessage('Quiero preparar un anuncio para Vinted')">
+      🛍 Vender algo
+    </button>
+    <button onclick="quickMessage('Quiero ayuda con mi teléfono')">
+      📱 Mi teléfono
+    </button>
+    <button onclick="quickMessage('Hola NOVA')">
+      ✨ Hablar contigo
+    </button>
+  </div>
+
+  <div class="composer">
+    <button onclick="document.getElementById('photo').click()">📷</button>
+    <input id="photo" type="file" accept="image/*"
+           multiple hidden onchange="addPhotos(event)">
+    <button onclick="listen()">🎙️</button>
+    <input id="input" type="text"
+           placeholder="Escribe a NOVA..."
+           onkeydown="if(event.key==='Enter') sendMessage()">
+    <button class="primary" onclick="sendMessage()">➤</button>
+  </div>
+
+  <p class="status" id="status">NOVA está preparada</p>
+</main>
+
+<div class="panel" id="settings">
+  <div class="panel-content">
+    <h2>⚙ Ajustes de NOVA</h2>
+
+    <label>Nombre del asistente</label>
+    <input id="nameSetting" value="NOVA">
+
+    <label>Idioma</label>
+    <select id="language">
+      <option value="es-ES">Español</option>
+      <option value="en-US">Inglés</option>
+    </select>
+
+    <label>Preferencia de voz</label>
+    <select id="voice">
+      <option value="male">Masculina</option>
+      <option value="female">Femenina</option>
+    </select>
+
+    <button class="primary" onclick="saveSettings()">Guardar</button>
+    <button onclick="closeSettings()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  const messages = document.getElementById("messages");
+  const input = document.getElementById("input");
+
+  let assistantName = "NOVA";
+  let language = "es-ES";
+  let voicePreference = "male";
+
+  function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = "message " + type;
+    div.textContent = text;
+    messages.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+
+  function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMessage(text, "user");
+    input.value = "";
+    respond(text);
+  }
+
+  function quickMessage(text) {
+    input.value = text;
+    sendMessage();
+  }
+
+  function respond(text) {
+    const lower = text.toLowerCase();
+    let answer;
+
+    if (lower.includes("vinted") || lower.includes("wallapop") ||
+        lower.includes("vender")) {
+      answer = "¡Vamos a preparar tu anuncio! En esta primera versión " +
+        "todavía no tengo conectada la inteligencia artificial. " +
+        "Después añadiremos el análisis de fotos, título, descripción y precio.";
+    } else if (lower.includes("abre")) {
+      answer = "Puedo ayudarte a preparar esa acción. " +
+        "Todavía no tengo permisos para controlar otras aplicaciones.";
+    } else {
+      answer = "¡Te he escuchado! Todavía estoy en mi primera versión. " +
+        "Pronto conectaremos mi inteligencia artificial para poder responder " +
+        "a tus preguntas de verdad.";
+    }
+
+    setTimeout(() => {
+      addMessage(answer, "bot");
+      speak(answer);
+      document.getElementById("status").textContent =
+        assistantName + " está preparada";
+    }, 500);
+  }
+
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = language;
+
+    const voices = speechSynthesis.getVoices();
+    const candidates = voices.filter(v =>
+      v.lang.toLowerCase().startsWith(language.slice(0, 2).toLowerCase())
+    );
+
+    if (candidates.length) {
+      let preferred = candidates.find(v =>
+        voicePreference === "female"
+          ? /female|woman|femenina|monica|lucia|helena/i.test(v.name)
+          : /male|man|masculina|jorge|pablo|diego/i.test(v.name)
+      );
+      utterance.voice = preferred || candidates[0];
+    }
+
+    speechSynthesis.speak(utterance);
+  }
+
+  function listen() {
+    const Recognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!Recognition) {
+      document.getElementById("status").textContent =
+        "El navegador no admite dictado. Puedes escribir tu mensaje.";
+      return;
+    }
+
+    const recognition = new Recognition();
+    recognition.lang = language;
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+      document.getElementById("status").textContent = "Te estoy escuchando...";
+    };
+
+    recognition.onresult = (event) => {
+      input.value = event.results[0][0].transcript;
+      sendMessage();
+    };
+
+    recognition.onerror = () => {
+      document.getElementById("status").textContent =
+        "No he podido escuchar. Comprueba el permiso del micrófono.";
+    };
+
+    recognition.onend = () => {
+      document.getElementById("status").textContent =
+        "NOVA está preparada";
+    };
+
+    recognition.start();
+  }
+
+  function addPhotos(event) {
+    Array.from(event.target.files).forEach(file => {
+      if (!file.type.startsWith("image/")) return;
+
+      const div = document.createElement("div");
+      div.className = "message user";
+
+      const label = document.createElement("p");
+      label.textContent = "Fotografía enviada: " + file.name;
+
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.alt = "Fotografía seleccionada";
+
+      div.append(label, img);
+      messages.appendChild(div);
+      div.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("status").textContent =
+      "Fotos añadidas a esta conversación de prueba.";
+    event.target.value = "";
+  }
+
+  function openSettings() {
+    document.getElementById("settings").style.display = "flex";
+  }
+
+  function closeSettings() {
+    document.getElementById("settings").style.display = "none";
+  }
+
+  function saveSettings() {
+    assistantName =
+      document.getElementById("nameSetting").value.trim() || "NOVA";
+    language = document.getElementById("language").value;
+    voicePreference = document.getElementById("voice").value;
+
+    document.getElementById("logo").textContent = assistantName;
+    document.getElementById("greeting").textContent =
+      "Hola, soy " + assistantName;
+
+    closeSettings();
+    addMessage("Mis ajustes se han actualizado.", "bot");
+  }
+</script>
+
+</body>
+</html>
