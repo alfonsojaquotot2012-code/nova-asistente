@@ -181,6 +181,7 @@
       margin-top: 18px;
     }
   </style>
+<link rel="manifest" href="./manifest.json">
 </head>
 
 <body>
@@ -416,6 +417,17 @@
 
     closeSettings();
     addMessage("Mis ajustes se han actualizado.", "bot");
+  }
+</script>
+
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js")
+        .then(() => console.log("NOVA está preparada"))
+        .catch(error => console.error("Error:", error));
+    });
   }
 </script>
 
